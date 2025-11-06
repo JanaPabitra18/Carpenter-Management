@@ -1,0 +1,94 @@
+		<?php include("common/header.php");?>
+        <div class="page-contentbar">
+
+                <!--left navigation start-->
+                <?php include("common/leftSidebar.php");?>
+                <!--left navigation end-->
+
+                <!-- START PAGE CONTENT -->
+                <div id="page-right-content">
+
+                    <div class="container">
+                        <div class="row p-t-50">
+							<?php if(isset($_REQUEST['status']) && $_REQUEST['status']=="successEdit") {?>
+                            <div class="alert alert-success alert-white alert-dismissible fade in" role="alert">
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <strong>Well done!</strong> You have successfully update info.
+                            </div>
+                            <?php } ?>
+                            <?php if(isset($_REQUEST['status']) && $_REQUEST['status']=="success") {?>
+                            <div class="alert alert-success alert-white alert-dismissible fade in" role="alert">
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <strong>Well done!</strong> You have successfully add Info.
+                            </div>
+                            <?php } ?>
+                            <div class="col-sm-12">
+                                <div class="m-b-20 table-responsive">
+                                    <h4 class="m-b-20 header-title">List</h4>
+                                    <table id="datatable-buttons" class="table table-striped table-bordered">
+                                        <thead>
+                                        <tr>
+                                            <th>Sl. No</th>
+                                            <th>Supplier Name</th>
+                                            <th>Supplier Contact</th>
+                                            <th>Date</th>
+                                            <th>Amount</th>
+                                            <th>On Bill</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                        </thead>
+
+
+                                        <tbody>
+										<?php
+										if(isset($_REQUEST['id']))
+										$sql="select * from tb_supplier_payment where admin_id='".$_SESSION['admin_session_uid']."' and IsDel='0' and supplier_id='".$_REQUEST['id']."' and status='0'";
+										else
+										$sql="select * from tb_supplier_payment where admin_id='".$_SESSION['admin_session_uid']."' and IsDel='0' and status='0'";
+										$res=mysqli_query($con,$sql) or die(mysqli_error($con));
+										$i=0;
+										while($fetch=mysqli_fetch_array($res))
+										{				
+										$LISTINGID=$fetch['supplier_payment_id'];						
+										?>
+                                        <tr>
+                                            <td><?php echo ++$i;?></td>
+                                            <?php
+                                            $sql2="select * from tb_supplier where admin_id='".$_SESSION['admin_session_uid']."' and IsDel='0' and supplier_id='".$fetch['supplier_id']."'";
+											$res2=mysqli_query($con,$sql2) or die(mysqli_error($con));
+											$fetch2=mysqli_fetch_array($res2)
+											?>
+											<td><?php echo $fetch2['supplier_name'];?></td>
+											<td><?php echo $fetch2['supplier_contact'];?></td>
+											<td><?php echo $fetch['supplier_payment_date'];?></td>
+											<td><?php echo $fetch['supplier_payment_amount'];?></td>
+											<td><?php if($fetch['IsBill']==1)echo $fetch['supplier_payment_bill']; else echo "Not On Bill";?></td>
+                                            <td><?php  if($fetch['status']=='1')echo "Active"; else echo "Inactive";?></td>
+                                            <td>
+<!--Edit-->
+<a href="payment_supplier_edit.php?id=<?php echo $LISTINGID; ?>" style="text-decoration:none"><i class="fa fa-pencil" style="font-size:20px" title="Edit"></i></a> &nbsp; 
+<!--delete-->		
+<a href="javascript:void(0)" onClick="delete_now(this.id,this.getAttribute('tablename'),this.getAttribute('autofield'))" id="<?php echo $LISTINGID; ?>" tablename="tb_supplier_payment" autofield="supplier_payment_id" title="Delete"><i class="fa fa-trash" style="font-size:20px"></i></a>		
+
+											</td>
+                                        </tr>									
+										<?php
+										}
+										?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end row -->
+                    </div>
+                    <!-- end container -->
+
+                    <?php include("common/footerCopyight.php");?> <!-- end footer -->
+
+                </div>
+                <!-- End #page-right-content -->
+
+            </div>
+		<?php include("common/footer.php");?>
